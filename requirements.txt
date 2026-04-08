@@ -1,0 +1,45 @@
+# NEXUS Edge Intelligence Platform - Dependencies
+# Target: Python 3.11+ on Raspberry Pi 4
+
+# === Core Framework ===
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.18
+
+# === ML / AI ===
+numpy==1.26.4
+scipy==1.14.1
+scikit-learn==1.5.2
+tensorflow-cpu==2.16.2
+# For RPi: tflite-runtime==2.16.1 (installed via install.sh)
+
+# === Signal Processing ===
+librosa==0.10.2.post1
+
+# === MQTT ===
+paho-mqtt==2.1.0
+
+# === Database ===
+aiosqlite==0.20.0
+
+# === Configuration ===
+pyyaml==6.0.2
+pydantic==2.10.3
+pydantic-settings==2.7.0
+
+# === Async & Threading ===
+anyio==4.8.0
+
+# === WebSocket ===
+websockets==14.1
+
+# === Utilities ===
+click==8.1.7
+rich==13.9.4
+psutil==6.1.1
+python-dateutil==2.9.0.post0
+
+# === Development / Testing ===
+pytest==8.3.4
+pytest-asyncio==0.24.0
+httpx==0.28.1

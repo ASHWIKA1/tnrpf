@@ -1,0 +1,65 @@
+# =============================================================================
+# NEXUS Edge Intelligence Platform — Docker Compose
+# =============================================================================
+# Usage:
+#   docker-compose up -d        # Start all services
+#   docker-compose logs -f      # View logs
+#   docker-compose down         # Stop all services
+# =============================================================================
+
+version: "3.8"
+
+services:
+  # ── NEXUS Core Platform ──
+  nexus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexus-edge
+    restart: unless-stopped
+    ports:
+      - "8420:8420"        # Dashboard & API
+    volumes:
+      - nexus-data:/app/data
+      - nexus-models:/app/models
+      - ./config:/app/config:ro
+    environment:
+      - NEXUS_MODE=simulator
+      - PYTHONPATH=/app
+    depends_on:
+      - mosquitto
+    networks:
+      - nexus-net
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+
+  # ── MQTT Broker ──
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: nexus-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"        # MQTT
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-log:/mosquitto/log
+    networks:
+      - nexus-net
+
+volumes:
+  nexus-data:
+    driver: local
+  nexus-models:
+    driver: local
+  mosquitto-data:
+    driver: local
+  mosquitto-log:
+    driver: local
+
+networks:
+  nexus-net:
+    driver: bridge

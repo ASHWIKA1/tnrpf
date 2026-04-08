@@ -1,0 +1,145 @@
+# =============================================================================
+# NEXUS Edge Intelligence Platform — Default Configuration
+# =============================================================================
+
+system:
+  name: "NEXUS Edge Intelligence"
+  version: "1.0.0"
+  log_level: "INFO"
+  data_dir: "./data"
+  models_dir: "./models"
+
+# --- Sensor Acquisition ---
+acquisition:
+  mode: "simulator"  # "hardware" or "simulator"
+  sampling_rates:
+    current: 1000      # Hz
+    vibration: 1000     # Hz
+    acoustic: 16000     # Hz
+    voltage: 1000       # Hz
+  buffer_size: 4096     # samples per buffer
+  channels:
+    current:
+      - name: "current_ch1"
+        type: "current"
+        adc_channel: 0
+        gain: 1
+        ct_ratio: 100    # CT ratio for current clamp
+      - name: "current_ch2"
+        type: "current"
+        adc_channel: 1
+        gain: 1
+        ct_ratio: 100
+    vibration:
+      - name: "vibration_x"
+        type: "vibration"
+        axis: "x"
+        sensitivity: 100  # mV/g
+      - name: "vibration_y"
+        type: "vibration"
+        axis: "y"
+        sensitivity: 100
+      - name: "vibration_z"
+        type: "vibration"
+        axis: "z"
+        sensitivity: 100
+    acoustic:
+      - name: "microphone"
+        type: "acoustic"
+        gain: 24           # dB
+
+# --- Signal Processing ---
+processing:
+  window_size: 2.0        # seconds
+  window_overlap: 1.0     # seconds (50% overlap)
+  fft_size: 1024
+  mel_bands: 40
+  spectral_features:
+    - "rms"
+    - "peak"
+    - "crest_factor"
+    - "spectral_centroid"
+    - "spectral_bandwidth"
+    - "spectral_rolloff"
+    - "spectral_flatness"
+    - "zero_crossing_rate"
+    - "mfcc"             # 13 coefficients
+    - "dominant_frequency"
+    - "thd"              # Total Harmonic Distortion
+
+# --- ML Models ---
+models:
+  state_classifier:
+    path: "./models/state_classifier.tflite"
+    input_shape: [1, 100, 42]  # [batch, timesteps, features]
+    classes: ["idle", "active", "fault", "maintenance"]
+    confidence_threshold: 0.7
+    use_coral: false        # Use Coral TPU if available
+  anomaly_detector:
+    path: "./models/anomaly_detector.tflite"
+    input_shape: [1, 42]    # [batch, features]
+    reconstruction_threshold: 0.15
+    ema_alpha: 0.1          # Exponential moving average for threshold adaptation
+
+# --- Inference ---
+inference:
+  batch_interval: 1.0      # seconds between inferences
+  max_latency_ms: 100
+  num_workers: 2
+  state_smoothing_window: 5  # smooth over N predictions
+  anomaly_lookback: 30       # seconds of anomaly history
+
+# --- Calibration ---
+calibration:
+  enabled: true
+  warmup_duration: 60       # seconds of data collection before calibration
+  recalibrate_interval: 3600  # seconds (1 hour)
+  idle_detection:
+    current_threshold: 0.5   # Amps — below this is likely idle
+    vibration_threshold: 0.1 # g — below this is likely idle
+
+# --- Storage ---
+storage:
+  database_path: "./data/nexus_telemetry.db"
+  retention_days: 30
+  write_interval: 5         # seconds between batch writes
+  max_batch_size: 1000
+  vacuum_interval: 86400    # seconds (daily)
+
+# --- MQTT ---
+mqtt:
+  broker_host: "localhost"
+  broker_port: 1883
+  client_id: "nexus-edge"
+  topics:
+    telemetry: "nexus/telemetry/{machine_id}"
+    state: "nexus/state/{machine_id}"
+    alerts: "nexus/alerts/{machine_id}"
+    system: "nexus/system/status"
+    commands: "nexus/commands/{machine_id}"
+  qos: 1
+
+# --- API Server ---
+api:
+  host: "0.0.0.0"
+  port: 8420
+  cors_origins: ["*"]
+  static_dir: "./src/dashboard"
+
+# --- Machines ---
+machines:
+  - id: "machine_001"
+    name: "CNC Mill #1"
+    type: "cnc_mill"
+    location: "Bay A"
+    sensors: ["current_ch1", "vibration_x", "vibration_y", "vibration_z", "microphone"]
+  - id: "machine_002"
+    name: "3D Printer #1"
+    type: "fdm_printer"
+    location: "Bay B"
+    sensors: ["current_ch2", "vibration_x", "microphone"]
+  - id: "machine_003"
+    name: "Laser Cutter #1"
+    type: "laser_cutter"
+    location: "Bay C"
+    sensors: ["current_ch1", "current_ch2", "vibration_x", "microphone"]

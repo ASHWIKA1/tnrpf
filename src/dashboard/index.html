@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS — Edge Intelligence Dashboard</title>
+    <meta name="description" content="AI-Driven Non-Intrusive Edge Intelligence Platform for Smart Manufacturing">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="topbar" id="topbar">
+        <div class="topbar-left">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M16 2L2 9v14l14 7 14-7V9L16 2z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                        <path d="M16 12l-8 4v6l8 4 8-4v-6l-8-4z" fill="currentColor" opacity="0.3"/>
+                        <circle cx="16" cy="16" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>NEXUS</h1>
+                    <span class="logo-subtitle">Edge Intelligence Platform</span>
+                </div>
+            </div>
+        </div>
+        <div class="topbar-center">
+            <div class="system-indicator" id="systemIndicator">
+                <div class="pulse-dot"></div>
+                <span>System Online</span>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-stat">
+                <span class="stat-label">CPU</span>
+                <span class="stat-value" id="cpuUsage">—%</span>
+            </div>
+            <div class="topbar-stat">
+                <span class="stat-label">MEM</span>
+                <span class="stat-value" id="memUsage">—MB</span>
+            </div>
+            <div class="topbar-stat">
+                <span class="stat-label">LATENCY</span>
+                <span class="stat-value" id="avgLatency">—ms</span>
+            </div>
+            <div class="clock" id="clock">00:00:00</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Machine Cards Row -->
+        <section class="section" id="machineCardsSection">
+            <div class="section-header">
+                <h2>Machine Fleet Overview</h2>
+                <div class="section-actions">
+                    <span class="badge" id="machineCount">0 machines</span>
+                </div>
+            </div>
+            <div class="machine-grid" id="machineGrid">
+                <!-- Machine cards rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="section">
+            <div class="charts-grid">
+                <!-- State Distribution -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>State Distribution</h3>
+                        <select id="stateChartMachine" class="select-mini">
+                            <option value="all">All Machines</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="stateChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Anomaly Trend -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h3>Anomaly Score Trend</h3>
+                        <div class="chart-legend">
+                            <span class="legend-dot" style="background:var(--accent-orange)"></span> Score
+                            <span class="legend-dot" style="background:var(--danger)"></span> Threshold
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="anomalyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Utilization Timeline -->
+                <div class="card chart-card chart-wide">
+                    <div class="card-header">
+                        <h3>Machine Utilization (24h)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="utilizationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts & Details Row -->
+        <section class="section">
+            <div class="bottom-grid">
+                <!-- Live Alerts -->
+                <div class="card alerts-card">
+                    <div class="card-header">
+                        <h3>
+                            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+                                <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                            </svg>
+                            Live Alerts
+                        </h3>
+                        <span class="badge badge-danger" id="alertCount">0</span>
+                    </div>
+                    <div class="alerts-list" id="alertsList">
+                        <div class="empty-state">No active alerts</div>
+                    </div>
+                </div>
+
+                <!-- Inference Stats -->
+                <div class="card stats-card">
+                    <div class="card-header">
+                        <h3>Inference Performance</h3>
+                    </div>
+                    <div class="stats-grid" id="inferenceStats">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalPredictions">0</div>
+                            <div class="stat-desc">Total Predictions</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="inferenceLatency">0ms</div>
+                            <div class="stat-desc">Avg Latency</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="p95Latency">0ms</div>
+                            <div class="stat-desc">P95 Latency</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="anomalyRate">0%</div>
+                            <div class="stat-desc">Anomaly Rate</div>
+                        </div>
+                    </div>
+                    <div class="card-header" style="margin-top:1rem">
+                        <h3>Storage</h3>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="dbRecords">0</div>
+                            <div class="stat-desc">Records</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="dbSize">0MB</div>
+                            <div class="stat-desc">DB Size</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
